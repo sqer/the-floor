@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Dices,
+  Download,
   LayoutGrid,
   Pencil,
   Plus,
@@ -17,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { Category, GameSettings, PlayerConfig } from '../types/game';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 
 interface LobbyScreenProps {
   categories: Category[];
@@ -61,6 +63,7 @@ export function LobbyScreen({
   );
   const [selectedGroup, setSelectedGroup] = useState<string>('ALL');
   const [hideUsed, setHideUsed] = useState(false);
+  const { canInstall, triggerInstall } = usePwaInstall();
 
   const boardSet = useMemo(() => new Set(boardCategoryIds), [boardCategoryIds]);
   const usedSet = useMemo(() => new Set(usedCategoryIds), [usedCategoryIds]);
@@ -163,6 +166,15 @@ export function LobbyScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {canInstall && (
+              <button
+                onClick={triggerInstall}
+                className="flex h-10 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs sm:text-sm font-black text-slate-950 shadow-md hover:bg-emerald-400 active:scale-[0.98]"
+              >
+                <Download className="h-4 w-4" />
+                <span>Zainstaluj</span>
+              </button>
+            )}
             <button
               onClick={() =>
                 onChangeSettings({ ...settings, soundEnabled: !settings.soundEnabled })
