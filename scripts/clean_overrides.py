@@ -271,6 +271,148 @@ COMPLETE_OVERRIDES = {
             ("Aston Martin", "astonmartin", "FFFFFF"),
         ],
     },
+    # Active male athletes ONLY (no retired legends!)
+    "sportowcy-mezczyzni": {
+        "allow_logos": False,
+        "items": [
+            ("Lionel Messi", "Lionel Messi", "Lionel Messi"),
+            ("Cristiano Ronaldo", "Cristiano Ronaldo", "Cristiano Ronaldo"),
+            ("Novak Đoković", "Novak Đoković", "Novak Djokovic", ["Novak Djoković"]),
+            ("Carlos Alcaraz", "Carlos Alcaraz", "Carlos Alcaraz"),
+            ("Jannik Sinner", "Jannik Sinner", "Jannik Sinner"),
+            ("Hubert Hurkacz", "Hubert Hurkacz", "Hubert Hurkacz"),
+            ("Kylian Mbappé", "Kylian Mbappé", "Kylian Mbappé"),
+            ("Erling Haaland", "Erling Haaland", "Erling Haaland"),
+            ("Neymar", "Neymar", "Neymar"),
+            ("Vinícius Júnior", "Vinícius Júnior", "Vinícius Júnior"),
+            ("Jude Bellingham", "Jude Bellingham", "Jude Bellingham"),
+            ("Lamine Yamal", "Lamine Yamal", "Lamine Yamal"),
+            ("Dawid Kubacki", "Dawid Kubacki", "Dawid Kubacki"),
+            ("Piotr Żyła", "Piotr Żyła", "Piotr Żyła"),
+            ("Aleksander Zniszczoł", "Aleksander Zniszczoł", "Aleksander Zniszczoł"),
+            ("Bartosz Kurek", "Bartosz Kurek", "Bartosz Kurek"),
+            ("Wilfredo León", "Wilfredo León", "Wilfredo León"),
+            ("Tomasz Fornal", "Tomasz Fornal", "Tomasz Fornal"),
+            ("Aleksander Śliwka", "Aleksander Śliwka", "Aleksander Śliwka"),
+            ("Paweł Zatorski", "Paweł Zatorski", "Paweł Zatorski"),
+            ("Jakub Kochanowski", "Jakub Kochanowski", "Jakub Kochanowski"),
+            ("Bartosz Zmarzlik", "Bartosz Zmarzlik", "Bartosz Zmarzlik"),
+            ("Jan Błachowicz", "Jan Błachowicz", "Jan Błachowicz"),
+            ("Mateusz Gamrot", "Mateusz Gamrot", "Mateusz Gamrot"),
+            ("Mamed Chalidow", "Mamed Chalidow", "Mamed Khalidov"),
+            ("Ołeksandr Usyk", "Ołeksandr Usyk", "Oleksandr Usyk"),
+            ("Tyson Fury", "Tyson Fury", "Tyson Fury"),
+            ("Anthony Joshua", "Anthony Joshua", "Anthony Joshua"),
+            ("Tadej Pogačar", "Tadej Pogačar", "Tadej Pogačar"),
+            ("Jonas Vingegaard", "Jonas Vingegaard", "Jonas Vingegaard"),
+            ("Michał Kwiatkowski", "Michał Kwiatkowski (kolarz)", "Michał Kwiatkowski (cyclist)"),
+            ("Rafał Majka", "Rafał Majka", "Rafał Majka"),
+            ("Armand Duplantis", "Armand Duplantis", "Armand Duplantis", ["Mondo Duplantis"]),
+            ("Max Verstappen", "Max Verstappen", "Max Verstappen"),
+            ("Lewis Hamilton", "Lewis Hamilton", "Lewis Hamilton"),
+        ],
+    },
+    # Active basketball players ONLY (NBA & Polish active stars!)
+    "koszykarze": {
+        "allow_logos": False,
+        "items": [
+            ("LeBron James", "LeBron James", "LeBron James"),
+            ("Stephen Curry", "Stephen Curry", "Stephen Curry"),
+            ("Nikola Jokić", "Nikola Jokić", "Nikola Jokić"),
+            ("Luka Dončić", "Luka Dončić", "Luka Dončić"),
+            ("Giannis Antetokounmpo", "Giannis Antetokounmpo", "Giannis Antetokounmpo"),
+            ("Kevin Durant", "Kevin Durant", "Kevin Durant"),
+            ("Jeremy Sochan", "Jeremy Sochan", "Jeremy Sochan"),
+            ("Victor Wembanyama", "Victor Wembanyama", "Victor Wembanyama"),
+            ("Jayson Tatum", "Jayson Tatum", "Jayson Tatum"),
+            ("Anthony Edwards", "Anthony Edwards (koszykarz)", "Anthony Edwards (basketball)"),
+            ("Shai Gilgeous-Alexander", "Shai Gilgeous-Alexander", "Shai Gilgeous-Alexander"),
+            ("Devin Booker", "Devin Booker", "Devin Booker"),
+            ("Joel Embiid", "Joel Embiid", "Joel Embiid"),
+            ("Anthony Davis", "Anthony Davis", "Anthony Davis"),
+            ("Jimmy Butler", "Jimmy Butler", "Jimmy Butler"),
+            ("Damian Lillard", "Damian Lillard", "Damian Lillard"),
+            ("Kyrie Irving", "Kyrie Irving", "Kyrie Irving"),
+            ("Kawhi Leonard", "Kawhi Leonard", "Kawhi Leonard"),
+            ("James Harden", "James Harden", "James Harden"),
+            ("Russell Westbrook", "Russell Westbrook", "Russell Westbrook"),
+            ("Chris Paul", "Chris Paul", "Chris Paul"),
+            ("Ja Morant", "Ja Morant", "Ja Morant"),
+            ("Jaylen Brown", "Jaylen Brown", "Jaylen Brown"),
+            ("Donovan Mitchell", "Donovan Mitchell", "Donovan Mitchell"),
+            ("Tyrese Haliburton", "Tyrese Haliburton", "Tyrese Haliburton"),
+            ("Zion Williamson", "Zion Williamson", "Zion Williamson"),
+            ("Trae Young", "Trae Young", "Trae Young"),
+            ("Paolo Banchero", "Paolo Banchero", "Paolo Banchero"),
+            ("Mateusz Ponitka", "Mateusz Ponitka", "Mateusz Ponitka"),
+            ("Aleksander Balcerowski", "Aleksander Balcerowski", "Aleksander Balcerowski"),
+            ("Michał Sokołowski", "Michał Sokołowski", "Michał Sokołowski"),
+        ],
+    },
+    # Core, unmistakable visual school subjects (NO obscure languages or abstract university courses!)
+    "przedmioty-szkolne": {
+        "allow_logos": False,
+        "items": [
+            ("Matematyka", "Tablica szkolna", "Calculus"),
+            ("Fizyka", "Pryzmat (optyka)", "Prism"),
+            ("Chemia", "Probówka", "Chemistry"),
+            ("Biologia", "Mikroskop optyczny", "Optical microscope"),
+            ("Geografia", "Globus", "Globe"),
+            ("Historia", "Zamek w Malborku", "Castle"),
+            ("Informatyka", "Kod źródłowy", "Computer programming"),
+            ("Plastyka", "Paleta (malarstwo)", "Palette (painting)"),
+            ("Muzyka", "Fortepian", "Sheet music"),
+            ("Wychowanie fizyczne", "Sala gimnastyczna", "Gymnasium (school)", ["WF"]),
+            ("Astronomia", "Układ Słoneczny", "Telescope"),
+            ("Technika", "Stolarstwo", "Woodworking"),
+            ("Religia", "Biblia", "Church"),
+            ("Przyroda", "Las", "Forest"),
+            ("Anatomia", "Szkielet człowieka", "Human skeleton"),
+            ("Edukacja dla bezpieczeństwa", "Apteczka", "First aid kit", ["EDB"]),
+            ("Robotyka", "Robot", "Robotics"),
+            ("Język polski", "pl", "flag", ["Polski"]),
+            ("Język angielski", "gb", "flag", ["Angielski"]),
+            ("Język niemiecki", "de", "flag", ["Niemiecki"]),
+            ("Język francuski", "fr", "flag", ["Francuski"]),
+            ("Język hiszpański", "es", "flag", ["Hiszpański"]),
+        ],
+    },
+    # Ready-to-eat snacks ONLY (no plants/trees/botanical drawings!)
+    "przekaski": {
+        "allow_logos": False,
+        "items": [
+            ("Chipsy", "Chipsy", "Potato chip"),
+            ("Popcorn", "Popcorn", "Popcorn"),
+            ("Nachos", "Nachos", "Nachos"),
+            ("Paluszki słone", "Paluszki (pieczywo)", "Pretzel sticks", ["Paluszki"]),
+            ("Precle", "Precel", "Pretzel"),
+            ("Krakersy", "Krakers", "Cracker (food)"),
+            ("Orzeszki ziemne", "Orzech ziemny", "Peanut", ["Fistaszki"]),
+            ("Pistacje", "Pistacja właściwa", "Pistachio"),
+            ("Migdały", "Migdałowiec pospolity", "Almond"),
+            ("Orzechy włoskie", "Orzech włoski", "Walnut"),
+            ("Orzechy nerkowca", "Nanercz zachodni", "Cashew", ["Nerkowce"]),
+            ("Orzechy laskowe", "Leszczyna pospolita", "Hazelnut"),
+            ("Kabanosy", "Kabanos", "Kabanos"),
+            ("Oliwki", "Oliwka europejska", "Olive"),
+            ("Chrupki kukurydziane", "Chrupki kukurydziane", "Cheese puffs", ["Chrupki"]),
+            ("Grissini", "Grissini", "Breadstick"),
+            ("Tosty", "Tost", "Toast (food)"),
+            ("Zapiekanka", "Zapiekanka (fast food)", "Zapiekanka"),
+            ("Krążki cebulowe", "Krążki cebulowe", "Onion ring"),
+            ("Nuggetsy", "Chicken nugget", "Chicken nugget"),
+            ("Wafle ryżowe", "Wafel ryżowy", "Puffed rice cakes"),
+            ("Rodzynki", "Rodzynki", "Raisin"),
+            ("Daktyle", "Daktylowiec właściwy", "Date palm"),
+            ("Batonik musli", "Baton zbożowy", "Granola bar"),
+            ("Sajgonki", "Sajgonki", "Spring roll"),
+            ("Bruschetta", "Bruschetta", "Bruschetta"),
+            ("Paluszki serowe", "Mozzarella sticks", "Mozzarella sticks"),
+            ("Guacamole", "Guacamole", "Guacamole"),
+            ("Hummus", "Hummus", "Hummus"),
+            ("Chipsy bananowe", "Chipsy bananowe", "Banana chip"),
+        ],
+    },
     # Brands: ONLY pure icon symbols (no spelled-out text wordmarks!)
     "marki": {
         "source": "simpleicon",
@@ -358,6 +500,20 @@ PRUNE_ANSWERS = {
         "Szalotka",            # Too close to Cebula
         "Pasternak",           # Indistinguishable from Pietruszka
         "Sałata lodowa",       # Too close to Kapusta
+        "Bób",                 # Plant/pod botanical image
+        "Soczewica",           # Botanical plant/seeds
+        "Ciecierzyca",         # Botanical plant
+        "Rzepa",               # Obscure / similar root
+        "Brukiew",             # Obscure / similar root
+    },
+    "zabawki": {
+        "Kalejdoskop",         # Hard to recognize from photo
+    },
+    "postacie-disneya": {
+        "Tygrysek",            # Old 1928 B&W sketch on Wikipedia
+        "Kłapouchy",           # Old B&W sketch
+        "Prosiaczek",          # Old B&W sketch
+        "Kubuś Puchatek",      # Old B&W sketch
     },
     "owoce": {
         "Mandarynka",          # Too close to Pomarańcza
@@ -387,6 +543,12 @@ PRUNE_ANSWERS = {
         "Szezlong",            # Too close to Sofa
         "Bieliźniarka",        # Duplicate of Szafa
         "Fotel uszak",         # Duplicate of Fotel
+        "Półka ścienna",       # Too close to Regał na książki
+        "Konsola (stolik)",    # Too close to Stół / Biurko
+        "Sklepowa lada",       # Not home furniture
+        "Szafka pod telewizor", # Too close to Komoda
+        "Wyspa kuchenna",      # Too close to Stół / Blat
+        "Taboret",             # Too close to Hoker
     },
     "w-sypialni": {
         "Poszewka na poduszkę", # Duplicate of Poduszka
@@ -504,4 +666,39 @@ DIRECT_IMAGE_OVERRIDES = {
     ("na-silowni", "Talerz obciążeniowy"): "https://upload.wikimedia.org/wikipedia/commons/1/10/Gewichtschijf.jpg",
     ("na-silowni", "Opaska na nadgarstek"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Black_wrist_sweatband_on_hand.jpg/960px-Black_wrist_sweatband_on_hand.jpg",
     ("na-silowni", "Słuchawki bezprzewodowe"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/AirPods_%28cropped%29.jpg/960px-AirPods_%28cropped%29.jpg",
+    # Round 2 visually verified replacements:
+    ("na-biwaku", "Lina"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Coiled_rope_03235.jpg/500px-Coiled_rope_03235.jpg",
+    ("na-biwaku", "Spray na komary"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/An_example_of_ineffective_herbal_insect_repellent.jpg/500px-An_example_of_ineffective_herbal_insect_repellent.jpg",
+    ("na-farmie", "Widły"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Heugabel_001.jpg/960px-Heugabel_001.jpg",
+    ("na-farmie", "Studnia"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/2015-09_G%C3%B3rki_04_Studnia.jpg/500px-2015-09_G%C3%B3rki_04_Studnia.jpg",
+    ("na-farmie", "Zboże"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Sunset-over-the-wheat-field-featured.jpg/500px-Sunset-over-the-wheat-field-featured.jpg",
+    ("w-klasie", "Kreda"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Chalk_sticks_in_a_box.jpg/500px-Chalk_sticks_in_a_box.jpg",
+    ("w-klasie", "Ekierka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Geodreieck_f%C3%BCr_die_Schule.jpg/500px-Geodreieck_f%C3%BCr_die_Schule.jpg",
+    ("z-kamienia", "Gargulec"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cathedral_Notre-Dame_de_Paris_%28France%29%2C_Gargoyles_in_West_facade_%28cropped%29.JPG/500px-Cathedral_Notre-Dame_de_Paris_%28France%29%2C_Gargoyles_in_West_facade_%28cropped%29.JPG",
+    ("z-papieru", "Karton po mleku"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/-2022-02-09_A_2_Litre_carton_of_skimmed_milk%2C_Trimingham%2C_Norfolk_%281%29.JPG/500px--2022-02-09_A_2_Litre_carton_of_skimmed_milk%2C_Trimingham%2C_Norfolk_%281%29.JPG",
+    ("owoce", "Arbuz"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Liat_Portal_for_Foodie_Disorder_-_Watermelon_Cross_Section.jpg/960px-Liat_Portal_for_Foodie_Disorder_-_Watermelon_Cross_Section.jpg",
+    ("pojazdy", "Myśliwiec"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/F-16_June_2008.jpg/960px-F-16_June_2008.jpg",
+    ("na-plazy", "Maska i rurka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/United-Service-Agency_Snorkel-Mask.jpg/500px-United-Service-Agency_Snorkel-Mask.jpg",
+    ("na-plazy", "Rakiety plażowe"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Matkot_1.jpg/960px-Matkot_1.jpg",
+    ("na-plazy", "Parawan plażowy"): "https://upload.wikimedia.org/wikipedia/commons/1/14/Windbreak_on_Nairn_beach_-_geograph.org.uk_-_5120221.jpg",
+    ("na-plazy", "Lodówka turystyczna"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/-2019-12-23_33cl_Bottles_of_Super_Bock_in_a_fridge_box%2C_Trimingham_Norfolk.JPG/500px--2019-12-23_33cl_Bottles_of_Super_Bock_in_a_fridge_box%2C_Trimingham_Norfolk.JPG",
+    ("w-parku-rozrywki", "Opaska na rękę"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Reading_Festival_Wristband_2006.jpg/500px-Reading_Festival_Wristband_2006.jpg",
+    ("zabawki", "Bańki mydlane"): "https://upload.wikimedia.org/wikipedia/commons/0/06/Seifenblasen-3.jpg",
+    # Ready-to-eat snacks (no plants/trees):
+    ("przekaski", "Orzeszki ziemne"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Roasted_peanuts_in_a_bowl.jpg/500px-Roasted_peanuts_in_a_bowl.jpg",
+    ("przekaski", "Pistacje"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/20170530_Pistazie_stacked.jpg/500px-20170530_Pistazie_stacked.jpg",
+    ("przekaski", "Migdały"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Almonds_-_in_shell%2C_shell_cracked_open%2C_shelled%2C_blanched.jpg/960px-Almonds_-_in_shell%2C_shell_cracked_open%2C_shelled%2C_blanched.jpg",
+    ("przekaski", "Orzechy włoskie"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/20091004_Walnuts.jpg/500px-20091004_Walnuts.jpg",
+    ("przekaski", "Orzechy nerkowca"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Anacardos%2C_frutos_secos.jpg/500px-Anacardos%2C_frutos_secos.jpg",
+    ("przekaski", "Orzechy laskowe"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Hazelnuts.jpg/500px-Hazelnuts.jpg",
+    ("przekaski", "Daktyle"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Dried_dates_1.jpg/500px-Dried_dates_1.jpg",
+    ("przekaski", "Rodzynki"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Raisins_01.jpg/960px-Raisins_01.jpg",
+    # Grocery-store vegetables (no botanical drawings/flowers):
+    ("warzywa", "Marchewka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Vegetable-Carrot-Bundle-wStalks.jpg/960px-Vegetable-Carrot-Bundle-wStalks.jpg",
+    ("warzywa", "Por"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Leek_on_white_background_-_0947.jpg/960px-Leek_on_white_background_-_0947.jpg",
+    ("warzywa", "Seler"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/C%C3%A9leri-rave-fendu.jpg/960px-C%C3%A9leri-rave-fendu.jpg",
+    ("warzywa", "Pietruszka (korzeń)"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Parsley_root_cut.jpg/500px-Parsley_root_cut.jpg",
+    ("warzywa", "Czosnek"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/500px-Garlic_bulbs_and_cloves.jpg",
+    ("warzywa", "Cebula"): "https://upload.wikimedia.org/wikipedia/commons/2/25/Sweet_onions_1.jpg",
+    ("warzywa", "Ziemniak"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/960px-Patates.jpg",
 }

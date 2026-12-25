@@ -811,7 +811,7 @@ CATEGORIES_PART_2 = [
             ("Pług", "Pług", "Plough"),
             ("Bańka na mleko", "Kanka na mleko", "Milk churn", ["Kanka"]),
             ("Kosa", "Kosa", "Scythe"),
-            ("Pole pszenicy", "Pszenica", "Wheat", ["Zboże", "Pszenica"]),
+            ("Zboże", "Pszenica", "Wheat", ["Pszenica", "Pole pszenicy"]),
         ],
     },
     {

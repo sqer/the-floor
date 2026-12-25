@@ -27,7 +27,9 @@ BAD_FILENAME_PATTERNS = re.compile(
     r"locator_map|location_map|blank_map|stub|disambig|padlock|edit-clear|crystal_clear|"
     r"wiktionary|wikiquote|wikisource|red_pog|blue_pog|smiley|icon_|"
     r"collage|montage|assorted|various|infobox|diagram|chart|comparison|"
-    r"poster|box_art|boxart|dvd_cover|book_cover|title_card|intertitle|wordmark|logotype|theatrical|_logo|logo_)",
+    r"poster|box_art|boxart|dvd_cover|book_cover|title_card|intertitle|wordmark|logotype|theatrical|_logo|logo_|"
+    r"sketch|drawing|engraving|woodcut|lithograph|etching|illustration|koehler|botanical|"
+    r"patent|blueprint|schemat|rysunek|szkic|shepard|woodwill|flora_|plate_|\.(gif|svg)$)",
     re.IGNORECASE,
 )
 COVER_ONLY_BAD_PATTERNS = re.compile(
@@ -428,9 +430,9 @@ def build_all():
 
             if image_url:
                 aliases = item[3] if (src == "wiki" and len(item) > 3) else None
-            elif src == "flag":
+            elif src == "flag" or (len(item) >= 3 and item[2] == "flag"):
                 iso = item[1]
-                aliases = item[2] if len(item) > 2 else None
+                aliases = item[3] if (len(item) > 3 and item[2] == "flag") else (item[2] if len(item) > 2 and item[2] != "flag" else None)
                 image_url = f"https://flagcdn.com/w640/{iso}.png"
             elif src == "pokemon":
                 poke_id = item[1]
