@@ -1,4 +1,4 @@
-const CACHE_NAME = 'the-floor-v5';
+const CACHE_NAME = 'the-floor-v6';
 const APP_SHELL = [
   './',
   './index.html',
