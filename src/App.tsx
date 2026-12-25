@@ -3,12 +3,10 @@ import { Category, GameSettings, PlayerConfig } from './types/game';
 import { STARTER_CATEGORIES } from './data/starterCategories';
 import {
   deleteCustomCategory,
-  loadBoardCategories,
   loadCustomCategories,
   loadPlayerConfig,
   loadSettings,
   loadUsedCategories,
-  saveBoardCategories,
   saveCustomCategory,
   savePlayerConfig,
   saveSettings,
@@ -18,12 +16,10 @@ import { soundEngine } from './utils/audio';
 import { LobbyScreen } from './components/LobbyScreen';
 import { DuelScreen } from './components/DuelScreen';
 import { CustomCategoryModal } from './components/CustomCategoryModal';
-import { BoardSetupModal } from './components/BoardSetupModal';
 
 export function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [players, setPlayers] = useState<PlayerConfig>(() => loadPlayerConfig());
-  const [boardCategoryIds, setBoardCategoryIds] = useState<string[]>(() => loadBoardCategories());
   const [usedCategoryIds, setUsedCategoryIds] = useState<string[]>(() => loadUsedCategories());
   const [builtInCategories, setBuiltInCategories] = useState<Category[]>(STARTER_CATEGORIES);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
@@ -32,13 +28,26 @@ export function App() {
   const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [duelRunId, setDuelRunId] = useState(0);
 
-  const [boardSetupOpen, setBoardSetupOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
   useEffect(() => {
     soundEngine.setEnabled(settings.soundEnabled);
   }, [settings.soundEnabled]);
+
+  // Warn before accidental tab close / page reload when a duel is active or progress exists
+  useEffect(() => {
+    const shouldWarn = activeCategory !== null || usedCategoryIds.length > 0;
+    if (!shouldWarn) return;
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [activeCategory, usedCategoryIds.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,24 +111,6 @@ export function App() {
     });
   };
 
-  const toggleBoardCategory = (id: string) => {
-    setBoardCategoryIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      saveBoardCategories(next);
-      return next;
-    });
-  };
-
-  const handleSaveBoardSetup = (selectedIds: string[], resetUsed: boolean) => {
-    setBoardCategoryIds(selectedIds);
-    saveBoardCategories(selectedIds);
-    if (resetUsed) {
-      setUsedCategoryIds([]);
-      saveUsedCategories([]);
-    }
-    setBoardSetupOpen(false);
-  };
-
   const resetUsedCategories = () => {
     setUsedCategoryIds([]);
     saveUsedCategories([]);
@@ -144,11 +135,6 @@ export function App() {
   const handleDeleteCustom = async (id: string) => {
     await deleteCustomCategory(id);
     setCustomCategories((prev) => prev.filter((c) => c.id !== id));
-    setBoardCategoryIds((prev) => {
-      const next = prev.filter((x) => x !== id);
-      saveBoardCategories(next);
-      return next;
-    });
   };
 
   if (activeCategory) {
@@ -180,7 +166,6 @@ export function App() {
       <LobbyScreen
         categories={allCategories}
         loadingCatalog={loadingCatalog}
-        boardCategoryIds={boardCategoryIds}
         usedCategoryIds={usedCategoryIds}
         players={players}
         settings={settings}
@@ -189,8 +174,6 @@ export function App() {
         onSelectCategory={startDuel}
         onResetUsed={resetUsedCategories}
         onToggleUsed={toggleCategoryUsed}
-        onToggleBoardCategory={toggleBoardCategory}
-        onOpenBoardSetup={() => setBoardSetupOpen(true)}
         onOpenNewCategory={() => {
           setEditingCategory(null);
           setEditorOpen(true);
@@ -201,15 +184,6 @@ export function App() {
         }}
         onDeleteCategory={handleDeleteCustom}
       />
-
-      {boardSetupOpen && (
-        <BoardSetupModal
-          categories={allCategories}
-          initialSelectedIds={boardCategoryIds}
-          onSave={handleSaveBoardSetup}
-          onClose={() => setBoardSetupOpen(false)}
-        />
-      )}
 
       {editorOpen && (
         <CustomCategoryModal

@@ -6,6 +6,7 @@ export interface CardItem {
   aliases?: string[];
   imageUrl: string;
   fallbackEmoji?: string;
+  maskTop?: boolean;
 }
 
 export interface Category {
@@ -14,6 +15,7 @@ export interface Category {
   description: string;
   icon: string;
   group?: string;
+  maskTop?: boolean;
   kidFriendly?: boolean;
   isCustom?: boolean;
   cards: CardItem[];

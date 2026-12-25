@@ -19,12 +19,19 @@ from catalog_part2 import CATEGORIES_PART_2
 from catalog_part3 import CATEGORIES_PART_3
 from expand_part1 import EXPANSIONS_PART_1
 from expand_part2 import EXPANSIONS_PART_2
+from clean_overrides import COMPLETE_OVERRIDES, PRUNE_ANSWERS
 
 USER_AGENT = "TheFloorBoardGameApp/1.0 (https://github.com/the-floor; personal-board-game)"
 BAD_FILENAME_PATTERNS = re.compile(
     r"(flag_of_|coat_of_arms|herb_|question_book|ambox|nuvola|commons-logo|wiki\.png|"
     r"locator_map|location_map|blank_map|stub|disambig|padlock|edit-clear|crystal_clear|"
-    r"wiktionary|wikiquote|wikisource|red_pog|blue_pog|smiley|icon_)",
+    r"wiktionary|wikiquote|wikisource|red_pog|blue_pog|smiley|icon_|"
+    r"collage|montage|assorted|various|infobox|diagram|chart|comparison|"
+    r"poster|box_art|boxart|dvd_cover|book_cover|title_card|intertitle|wordmark|logotype|theatrical|_logo|logo_)",
+    re.IGNORECASE,
+)
+COVER_ONLY_BAD_PATTERNS = re.compile(
+    r"(logo|wordmark|logotype|icon|favicon|symbol)",
     re.IGNORECASE,
 )
 
@@ -209,13 +216,27 @@ def build_all():
     for bucket_name in ("en_logo", "pl_logo"):
         cache[bucket_name] = {k: v for k, v in cache.get(bucket_name, {}).items() if v}
 
-    # Merge expansion items cleanly into categories (supporting mixed wiki items inside simpleicon categories)
+    # Merge expansion items + quality overrides cleanly into categories
     merged_categories = []
     for cat in ALL_RAW_CATEGORIES:
         cat_copy = dict(cat)
-        base_items = list(cat["items"])
-        extra = ALL_EXPANSIONS.get(cat["id"], [])
-        cat_copy["items"] = base_items + list(extra)
+        cid = cat["id"]
+        if cid in COMPLETE_OVERRIDES:
+            ov = COMPLETE_OVERRIDES[cid]
+            cat_copy["items"] = list(ov["items"])
+            if "source" in ov:
+                cat_copy["source"] = ov["source"]
+            if "allow_logos" in ov:
+                cat_copy["allow_logos"] = ov["allow_logos"]
+            if "maskTop" in ov:
+                cat_copy["maskTop"] = ov["maskTop"]
+            if "only_covers" in ov:
+                cat_copy["only_covers"] = ov["only_covers"]
+        else:
+            base_items = list(cat["items"])
+            extra = ALL_EXPANSIONS.get(cid, [])
+            pruned = PRUNE_ANSWERS.get(cid, set())
+            cat_copy["items"] = [it for it in (base_items + list(extra)) if it[0] not in pruned]
         merged_categories.append(cat_copy)
 
     print(f"Building {len(merged_categories)} categories...", flush=True)
@@ -380,14 +401,15 @@ def build_all():
         cat_id = cat["id"]
         src = cat.get("source", "wiki")
         allow_logos = bool(cat.get("allow_logos", False))
+        only_covers = bool(cat.get("only_covers", False))
         cards = []
         seen = set()
+        seen_urls = set()
 
         for idx, item in enumerate(cat["items"]):
             answer = item[0]
             if answer in seen:
                 continue
-            seen.add(answer)
 
             image_url = None
             aliases = None
@@ -425,7 +447,22 @@ def build_all():
                 if not image_url:
                     image_url = cache["commons"].get(en_t or pl_t)
 
+                # Reject collages/montages/text-posters on non-logo categories
+                if image_url and not allow_logos and BAD_FILENAME_PATTERNS.search(image_url):
+                    image_url = None
+                # For magazine covers, reject pure text-only logos
+                if image_url and only_covers and (
+                    COVER_ONLY_BAD_PATTERNS.search(image_url) or ".svg" in image_url.lower()
+                ):
+                    image_url = None
+
             if image_url:
+                norm_url = image_url.split("?")[0].lower()
+                if norm_url in seen_urls:
+                    skipped.append((cat["name"], f"{answer} (DUPE URL)"))
+                    continue
+                seen.add(answer)
+                seen_urls.add(norm_url)
                 card = {
                     "id": f"{cat_id}-{idx}-{slugify(answer)}",
                     "answer": answer,
@@ -437,16 +474,17 @@ def build_all():
             else:
                 skipped.append((cat["name"], answer))
 
-        built_categories.append(
-            {
-                "id": cat_id,
-                "name": cat["name"],
-                "description": cat["description"],
-                "icon": cat["icon"],
-                "group": cat.get("group", "Inne"),
-                "cards": cards,
-            }
-        )
+        cat_obj = {
+            "id": cat_id,
+            "name": cat["name"],
+            "description": cat["description"],
+            "icon": cat["icon"],
+            "group": cat.get("group", "Inne"),
+            "cards": cards,
+        }
+        if cat.get("maskTop"):
+            cat_obj["maskTop"] = True
+        built_categories.append(cat_obj)
         total_cards += len(cards)
 
     out_path = Path(__file__).resolve().parent.parent / "public" / "data" / "categories.json"

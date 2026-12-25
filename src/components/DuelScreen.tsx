@@ -38,6 +38,7 @@ export function DuelScreen({
 }: DuelScreenProps) {
   const { state, actions } = useDuelEngine(category, settings);
   const [imgFailed, setImgFailed] = useState(false);
+  const [confirmExitOpen, setConfirmExitOpen] = useState(false);
 
   const challengerInitialMs = (settings.initialTimeSec + settings.challengerBoostSec) * 1000;
   const challengedInitialMs = (settings.initialTimeSec + settings.challengedBoostSec) * 1000;
@@ -50,11 +51,34 @@ export function DuelScreen({
     soundEngine.setEnabled(settings.soundEnabled);
   }, [settings.soundEnabled]);
 
+  const requestExit = () => {
+    if (
+      state.phase === 'playing' ||
+      state.phase === 'verifying' ||
+      state.phase === 'penalty' ||
+      state.phase === 'paused'
+    ) {
+      if (state.phase === 'playing' || state.phase === 'penalty') {
+        actions.togglePause();
+      }
+      setConfirmExitOpen(true);
+    } else {
+      onExit(false);
+    }
+  };
+
   // Keyboard shortcuts for laptop play
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (confirmExitOpen) {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          setConfirmExitOpen(false);
+        }
+        return;
+      }
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -73,7 +97,12 @@ export function DuelScreen({
           e.preventDefault();
           actions.markWrong();
         }
-      } else if (e.code === 'KeyP' || e.code === 'ArrowDown') {
+      } else if (
+        e.code === 'KeyP' ||
+        e.code === 'ArrowDown' ||
+        e.code === 'Backspace' ||
+        e.code === 'KeyS'
+      ) {
         if (state.phase === 'playing') {
           e.preventDefault();
           actions.triggerPass();
@@ -88,7 +117,7 @@ export function DuelScreen({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state.phase, actions]);
+  }, [state.phase, actions, confirmExitOpen]);
 
   const activeName =
     state.activePlayer === 'challenger' ? players.challengerName : players.challengedName;
@@ -96,6 +125,10 @@ export function DuelScreen({
   const penaltyTotalMs = Math.max(1, settings.penaltySec * 1000);
   const penaltyProgress = (state.penaltyRemainingMs / penaltyTotalMs) * 100;
   const penaltySecsDisplay = Math.ceil(state.penaltyRemainingMs / 1000);
+
+  const shouldMaskTop =
+    state.phase === 'playing' &&
+    Boolean(category.maskTop || state.currentCard?.maskTop);
 
   const stageBorder =
     state.feedbackFlash === 'correct'
@@ -127,32 +160,63 @@ export function DuelScreen({
       (h) => h.outcome === 'pass' || h.outcome === 'wrong'
     ).length;
     const isDeckExhausted = state.finishReason === 'deck_exhausted';
+    const timeoutEntry = [...state.history].reverse().find((h) => h.outcome === 'timeout');
+    const lastShownCard = timeoutEntry?.card ?? state.currentCard;
 
     return (
       <div className="floor-grid-bg flex h-[100dvh] flex-col overflow-hidden">
-        <div className="mx-auto flex h-full w-full max-w-4xl flex-col p-4 sm:p-6">
-          <div className="animate-pop-in rounded-3xl border border-amber-400/40 bg-slate-900/90 p-5 sm:p-7 text-center shadow-[0_0_50px_rgba(251,191,36,0.2)]">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40">
-              <Trophy className="h-8 w-8" />
+        <div className="mx-auto flex h-full w-full max-w-4xl flex-col p-3.5 sm:p-6">
+          <div className="animate-pop-in rounded-3xl border border-amber-400/40 bg-slate-900/90 p-4 sm:p-6 text-center shadow-[0_0_50px_rgba(251,191,36,0.2)]">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300 ring-1 ring-amber-400/40">
+              <Trophy className="h-7 w-7" />
             </div>
             <div className="text-xs font-bold tracking-widest uppercase text-amber-300">
               {isDeckExhausted
                 ? `Koniec obrazków w kategorii • ${category.name}`
                 : `Koniec czasu • ${category.name}`}
             </div>
-            <h1 className="mt-1 text-3xl sm:text-4xl font-black text-white">
+            <h1 className="mt-0.5 text-2xl sm:text-4xl font-black text-white">
               {isDraw ? 'Idealny remis!' : `Wygrywa ${winnerName}!`}
             </h1>
-            <p className="mt-1.5 text-sm text-slate-300">
+            <p className="mt-1 text-xs sm:text-sm text-slate-300">
               {isDeckExhausted
                 ? 'Wykorzystano wszystkie obrazki — decyduje większa liczba pozostałych sekund!'
                 : 'Zwycięzca przejmuje pole przeciwnika na fizycznej planszy.'}
             </p>
 
+            {/* Prominent last answer callout when time ran out */}
+            {!isDeckExhausted && lastShownCard && (
+              <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-red-500/40 bg-red-950/45 p-3 text-left">
+                {lastShownCard.imageUrl ? (
+                  <img
+                    src={lastShownCard.imageUrl}
+                    alt={lastShownCard.answer}
+                    referrerPolicy="no-referrer"
+                    className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl bg-slate-950/80 object-contain p-1"
+                  />
+                ) : (
+                  <span className="text-4xl">{lastShownCard.fallbackEmoji || '🖼️'}</span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[11px] font-extrabold tracking-widest text-red-300 uppercase">
+                    Ostatnie hasło (koniec czasu)
+                  </div>
+                  <div className="mt-0.5 text-xl sm:text-2xl font-black text-white leading-tight">
+                    {lastShownCard.answer}
+                  </div>
+                  {lastShownCard.aliases && lastShownCard.aliases.length > 0 && (
+                    <div className="mt-0.5 text-xs text-slate-300">
+                      Też: {lastShownCard.aliases.join(', ')}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Remaining times comparison */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:gap-3">
               <div
-                className={`rounded-2xl border p-3 ${
+                className={`rounded-2xl border p-2.5 sm:p-3 ${
                   state.winner === 'challenger'
                     ? 'border-cyan-400 bg-cyan-950/50'
                     : 'border-slate-800 bg-slate-800/50'
@@ -170,7 +234,7 @@ export function DuelScreen({
               </div>
 
               <div
-                className={`rounded-2xl border p-3 ${
+                className={`rounded-2xl border p-2.5 sm:p-3 ${
                   state.winner === 'challenged'
                     ? 'border-amber-400 bg-amber-950/50'
                     : 'border-slate-800 bg-slate-800/50'
@@ -183,22 +247,24 @@ export function DuelScreen({
                   {formatTime(state.timesMs.challenged)}
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  {challengedCorrect} odgadniętych • łącznie {totalPasses} pas/błąd
+                  {challengedCorrect} odgadniętych • {totalPasses} pas/błąd
                 </div>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-col sm:flex-row gap-2.5 justify-center">
+            <div className="mt-4 flex flex-col sm:flex-row gap-2.5 justify-center">
               <button
+                type="button"
                 onClick={() => onExit(true)}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-6 py-3.5 text-base font-extrabold text-slate-950 shadow-lg hover:bg-cyan-400 active:scale-[0.98]"
+                className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-6 py-3 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg hover:bg-cyan-400 active:scale-[0.98]"
               >
                 <Check className="h-5 w-5" />
                 Kolejna kategoria (oznacz jako użytą)
               </button>
               <button
+                type="button"
                 onClick={onRematch}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800 px-5 py-3.5 text-base font-bold text-white hover:bg-slate-700 active:scale-[0.98]"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800 px-5 py-3 text-sm sm:text-base font-bold text-white hover:bg-slate-700 active:scale-[0.98]"
               >
                 <RotateCcw className="h-5 w-5" />
                 Rewanż
@@ -207,8 +273,8 @@ export function DuelScreen({
           </div>
 
           {/* Review of cards shown during the duel */}
-          <div className="mt-4 flex min-h-0 flex-1 flex-col rounded-3xl border border-slate-800 bg-slate-900/70 p-4">
-            <h3 className="mb-3 text-xs font-bold tracking-widest uppercase text-slate-400">
+          <div className="mt-3.5 flex min-h-0 flex-1 flex-col rounded-3xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4">
+            <h3 className="mb-2.5 text-xs font-bold tracking-widest uppercase text-slate-400">
               Przegląd haseł z pojedynku ({state.history.length})
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 overflow-y-auto pr-1">
@@ -281,7 +347,8 @@ export function DuelScreen({
       {/* Top Bar */}
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/80 bg-slate-950/75 px-3 py-2 sm:px-5 sm:py-2.5 backdrop-blur-md">
         <button
-          onClick={() => onExit(false)}
+          type="button"
+          onClick={requestExit}
           className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
         >
           <X className="h-4 w-4" />
@@ -299,6 +366,7 @@ export function DuelScreen({
 
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={onToggleSound}
             title={settings.soundEnabled ? 'Wycisz dźwięk' : 'Włącz dźwięk'}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -306,6 +374,7 @@ export function DuelScreen({
             {settings.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </button>
           <button
+            type="button"
             onClick={actions.togglePause}
             disabled={state.phase === 'loading' || state.phase === 'countdown' || state.phase === 'verifying'}
             title="Pauza (Esc)"
@@ -355,9 +424,15 @@ export function DuelScreen({
 
         {/* Center Image Card */}
         <div
+          onContextMenu={(e) => {
+            if (state.phase === 'playing') {
+              e.preventDefault();
+              actions.triggerPass();
+            }
+          }}
           className={`relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl border-2 bg-slate-950/85 p-3 sm:p-5 transition-all duration-200 ${stageBorder}`}
         >
-          {/* Active player banner inside card on mobile */}
+          {/* Active player banner inside card */}
           <div className="absolute top-2.5 left-3 right-3 z-10 flex items-center justify-between text-[11px] font-bold text-slate-400">
             <span
               className={`rounded-full px-2.5 py-0.5 ${
@@ -377,20 +452,28 @@ export function DuelScreen({
           {state.currentCard && (
             <div className="flex h-full w-full items-center justify-center px-3 pt-7 pb-3 sm:px-6 sm:pt-8 sm:pb-4">
               {!imgFailed && state.currentCard.imageUrl ? (
-                <img
-                  key={state.currentCard.id}
-                  src={state.currentCard.imageUrl}
-                  alt="Zagadka obrazkowa"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgFailed(true)}
-                  className={`max-h-full max-w-full rounded-2xl object-contain transition-all duration-150 select-none ${
-                    state.currentCard.imageUrl.includes('cdn.simpleicons.org')
-                      ? 'h-40 w-40 sm:h-56 sm:w-56 md:h-64 md:w-64'
-                      : ''
-                  } ${
-                    state.phase === 'penalty' ? 'brightness-75 scale-[0.98]' : ''
-                  }`}
-                />
+                <div className="relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded-2xl">
+                  <img
+                    key={state.currentCard.id}
+                    src={state.currentCard.imageUrl}
+                    alt="Zagadka obrazkowa"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgFailed(true)}
+                    className={`max-h-[60dvh] md:max-h-[68dvh] max-w-full rounded-2xl object-contain transition-all duration-150 select-none ${
+                      state.currentCard.imageUrl.includes('cdn.simpleicons.org')
+                        ? 'h-40 w-40 sm:h-56 sm:w-56 md:h-64 md:w-64'
+                        : ''
+                    } ${state.phase === 'penalty' ? 'brightness-75 scale-[0.98]' : ''}`}
+                  />
+                  {/* Masthead censor bar for magazine/newspaper covers while guessing */}
+                  {shouldMaskTop && (
+                    <div className="pointer-events-none absolute top-0 left-0 right-0 flex h-[28%] items-center justify-center bg-slate-950/95 backdrop-blur-md border-b border-cyan-500/40">
+                      <span className="font-mono text-sm sm:text-base font-black tracking-[0.35em] text-cyan-300/80">
+                        ? ? ?
+                      </span>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="flex flex-col items-center justify-center">
                   <span className="text-[8rem] sm:text-[11rem] leading-none select-none">
@@ -424,7 +507,10 @@ export function DuelScreen({
               </div>
               {state.currentCard.aliases && state.currentCard.aliases.length > 0 && (
                 <div className="mt-1 text-xs sm:text-sm text-slate-300">
-                  Akceptowane też: <span className="font-semibold text-white">{state.currentCard.aliases.join(', ')}</span>
+                  Akceptowane też:{' '}
+                  <span className="font-semibold text-white">
+                    {state.currentCard.aliases.join(', ')}
+                  </span>
                 </div>
               )}
 
@@ -467,6 +553,7 @@ export function DuelScreen({
           {state.phase === 'playing' && (
             <div className="flex items-stretch gap-2.5 sm:gap-3">
               <button
+                type="button"
                 onClick={actions.revealAnswer}
                 className="flex min-h-[64px] sm:min-h-[72px] flex-1 items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 px-4 text-base sm:text-xl font-black text-white shadow-[0_0_24px_rgba(56,189,248,0.3)] hover:brightness-110 active:scale-[0.98]"
               >
@@ -478,16 +565,17 @@ export function DuelScreen({
               </button>
 
               <button
+                type="button"
                 onClick={actions.triggerPass}
-                className="flex min-h-[64px] sm:min-h-[72px] w-28 sm:w-40 flex-col items-center justify-center rounded-2xl border-2 border-orange-500/60 bg-orange-950/60 px-3 text-orange-200 hover:bg-orange-900/70 active:scale-[0.98]"
+                className="flex min-h-[64px] sm:min-h-[72px] w-32 sm:w-44 flex-col items-center justify-center rounded-2xl border-2 border-orange-500/70 bg-orange-950/70 px-3 text-orange-100 hover:bg-orange-900/80 active:scale-[0.98]"
               >
                 <div className="flex items-center gap-1.5 text-sm sm:text-base font-extrabold">
                   <SkipForward className="h-4 w-4 sm:h-5 sm:w-5" />
-                  <span>PAS</span>
+                  <span>PAS / SKIP</span>
                 </div>
                 <span className="text-[11px] font-semibold text-orange-300/90">
                   {settings.penaltySec > 0 ? `Kara -${settings.penaltySec}s` : 'Nowe hasło'}
-                  <span className="hidden md:inline"> (P)</span>
+                  <span className="hidden md:inline"> (P / ↓ / PPM)</span>
                 </span>
               </button>
             </div>
@@ -496,6 +584,7 @@ export function DuelScreen({
           {state.phase === 'verifying' && (
             <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
               <button
+                type="button"
                 onClick={actions.markWrong}
                 className="flex min-h-[68px] sm:min-h-[76px] flex-col items-center justify-center rounded-2xl border-2 border-red-500 bg-red-600/90 px-3 text-white shadow-[0_0_24px_rgba(239,68,68,0.35)] hover:bg-red-500 active:scale-[0.98]"
               >
@@ -512,6 +601,7 @@ export function DuelScreen({
               </button>
 
               <button
+                type="button"
                 onClick={actions.markCorrect}
                 className="flex min-h-[68px] sm:min-h-[76px] flex-col items-center justify-center rounded-2xl border-2 border-emerald-400 bg-emerald-500 px-3 text-slate-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] hover:bg-emerald-400 active:scale-[0.98]"
               >
@@ -537,7 +627,7 @@ export function DuelScreen({
 
           {(state.phase === 'loading' || state.phase === 'countdown' || state.phase === 'paused') && (
             <div className="flex min-h-[64px] sm:min-h-[72px] items-center justify-center text-xs sm:text-sm font-medium text-slate-500">
-              Skróty: Spacja = Pokaż odpowiedź • ← Niepoprawna • → Poprawna • P = Pas • Esc = Pauza
+              Spacja = Pokaż odpowiedź • ← Niepoprawna • → Poprawna • P / ↓ / PPM = PAS • Esc = Pauza
             </div>
           )}
         </div>
@@ -588,7 +678,7 @@ export function DuelScreen({
       )}
 
       {/* Pause Overlay */}
-      {state.phase === 'paused' && (
+      {state.phase === 'paused' && !confirmExitOpen && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/88 p-4 backdrop-blur-md">
           <div className="w-full max-w-sm rounded-3xl border border-slate-700 bg-slate-900 p-6 text-center shadow-2xl">
             <h2 className="text-2xl font-black text-white">Pauza</h2>
@@ -607,6 +697,7 @@ export function DuelScreen({
 
             <div className="mt-5 flex flex-col gap-2.5">
               <button
+                type="button"
                 onClick={actions.togglePause}
                 className="flex items-center justify-center gap-2 rounded-2xl bg-cyan-500 py-3.5 text-base font-black text-slate-950 hover:bg-cyan-400"
               >
@@ -614,6 +705,7 @@ export function DuelScreen({
                 Wznów pojedynek
               </button>
               <button
+                type="button"
                 onClick={actions.togglePauseReveal}
                 className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800 py-3 text-sm font-bold text-slate-200 hover:bg-slate-700"
               >
@@ -621,10 +713,42 @@ export function DuelScreen({
                 {state.pauseRevealAnswer ? 'Ukryj hasło' : 'Podejrzyj aktualne hasło'}
               </button>
               <button
-                onClick={() => onExit(false)}
+                type="button"
+                onClick={() => setConfirmExitOpen(true)}
                 className="rounded-2xl border border-red-500/30 bg-red-950/40 py-3 text-sm font-bold text-red-300 hover:bg-red-900/50"
               >
                 Zakończ i wróć do kategorii
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Exit Modal */}
+      {confirmExitOpen && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-md">
+          <div className="w-full max-w-sm rounded-3xl border border-red-500/40 bg-slate-900 p-6 text-center shadow-2xl">
+            <h2 className="text-xl font-black text-white">Przerwać pojedynek?</h2>
+            <p className="mt-1.5 text-sm text-slate-400">
+              Obecny postęp tej rundy zostanie utracony.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmExitOpen(false);
+                  if (state.phase === 'paused') actions.togglePause();
+                }}
+                className="rounded-2xl border border-slate-700 bg-slate-800 py-3 text-sm font-bold text-white hover:bg-slate-700"
+              >
+                Zostań w grze
+              </button>
+              <button
+                type="button"
+                onClick={() => onExit(false)}
+                className="rounded-2xl bg-red-600 py-3 text-sm font-black text-white hover:bg-red-500"
+              >
+                Tak, wyjdź
               </button>
             </div>
           </div>

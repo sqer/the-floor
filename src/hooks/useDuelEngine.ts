@@ -118,12 +118,23 @@ export function useDuelEngine(
     return true;
   }, [finishByDeckExhausted]);
 
-  // Preload images on mount
+  // Preload images on mount (never re-run on soundEnabled toggle!)
   useEffect(() => {
     let cancelled = false;
-    soundEngine.setEnabled(settings.soundEnabled);
 
-    const shuffled = shuffleCards(category.cards);
+    // Runtime deduplication by imageUrl and answer as a safety net
+    const seenUrls = new Set<string>();
+    const seenAnswers = new Set<string>();
+    const uniqueCards = category.cards.filter((card) => {
+      const urlKey = card.imageUrl.split('?')[0].toLowerCase();
+      const ansKey = card.answer.trim().toLowerCase();
+      if (seenUrls.has(urlKey) || seenAnswers.has(ansKey)) return false;
+      seenUrls.add(urlKey);
+      seenAnswers.add(ansKey);
+      return true;
+    });
+
+    const shuffled = shuffleCards(uniqueCards);
     const initialBatchSize = Math.min(8, shuffled.length);
     setLoadProgress({ loaded: 0, total: initialBatchSize });
 
@@ -149,7 +160,7 @@ export function useDuelEngine(
     return () => {
       cancelled = true;
     };
-  }, [category, settings.soundEnabled, setPhaseSynced]);
+  }, [category, setPhaseSynced]);
 
   // Countdown sequence: 3 -> 2 -> 1 -> START -> playing
   useEffect(() => {

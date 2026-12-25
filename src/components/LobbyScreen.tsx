@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
-  Check,
   CheckCircle2,
   Clock,
   Dices,
   Download,
-  LayoutGrid,
   Pencil,
   Plus,
   RotateCcw,
@@ -23,7 +21,6 @@ import { usePwaInstall } from '../hooks/usePwaInstall';
 interface LobbyScreenProps {
   categories: Category[];
   loadingCatalog?: boolean;
-  boardCategoryIds: string[];
   usedCategoryIds: string[];
   players: PlayerConfig;
   settings: GameSettings;
@@ -32,8 +29,6 @@ interface LobbyScreenProps {
   onSelectCategory: (cat: Category) => void;
   onResetUsed: () => void;
   onToggleUsed: (id: string) => void;
-  onToggleBoardCategory: (id: string) => void;
-  onOpenBoardSetup: () => void;
   onOpenNewCategory: () => void;
   onEditCategory: (cat: Category) => void;
   onDeleteCategory: (id: string) => void;
@@ -42,7 +37,6 @@ interface LobbyScreenProps {
 export function LobbyScreen({
   categories,
   loadingCatalog = false,
-  boardCategoryIds,
   usedCategoryIds,
   players,
   settings,
@@ -51,43 +45,21 @@ export function LobbyScreen({
   onSelectCategory,
   onResetUsed,
   onToggleUsed,
-  onToggleBoardCategory,
-  onOpenBoardSetup,
   onOpenNewCategory,
   onEditCategory,
   onDeleteCategory,
 }: LobbyScreenProps) {
   const [query, setQuery] = useState('');
-  const [viewMode, setViewMode] = useState<'board' | 'all'>(() =>
-    boardCategoryIds.length > 0 ? 'board' : 'all'
-  );
   const [selectedGroup, setSelectedGroup] = useState<string>('ALL');
   const [hideUsed, setHideUsed] = useState(false);
   const { canInstall, triggerInstall } = usePwaInstall();
 
-  const boardSet = useMemo(() => new Set(boardCategoryIds), [boardCategoryIds]);
   const usedSet = useMemo(() => new Set(usedCategoryIds), [usedCategoryIds]);
-
-  // Switch automatically when board selection transitions between empty and non-empty
-  useEffect(() => {
-    if (boardCategoryIds.length > 0) {
-      setViewMode('board');
-    } else {
-      setViewMode('all');
-    }
-  }, [boardCategoryIds.length]);
-
-  const baseList = useMemo(() => {
-    if (viewMode === 'board' && boardCategoryIds.length > 0) {
-      return categories.filter((c) => boardSet.has(c.id));
-    }
-    return categories;
-  }, [categories, viewMode, boardCategoryIds.length, boardSet]);
 
   const groups = useMemo(() => {
     const counts = new Map<string, number>();
     let customCount = 0;
-    for (const cat of baseList) {
+    for (const cat of categories) {
       if (cat.isCustom) {
         customCount += 1;
       } else {
@@ -97,7 +69,7 @@ export function LobbyScreen({
     }
     const ordered = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
     return { ordered, customCount };
-  }, [baseList]);
+  }, [categories]);
 
   const totalCardsCount = useMemo(
     () => categories.reduce((sum, c) => sum + c.cards.length, 0),
@@ -106,7 +78,7 @@ export function LobbyScreen({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return baseList.filter((cat) => {
+    return categories.filter((cat) => {
       if (hideUsed && usedSet.has(cat.id)) return false;
       if (selectedGroup === 'CUSTOM' && !cat.isCustom) return false;
       if (selectedGroup !== 'ALL' && selectedGroup !== 'CUSTOM') {
@@ -119,12 +91,7 @@ export function LobbyScreen({
         (cat.group || '').toLowerCase().includes(q)
       );
     });
-  }, [baseList, hideUsed, selectedGroup, query, usedSet]);
-
-  const remainingOnBoard = useMemo(() => {
-    if (boardCategoryIds.length === 0) return 0;
-    return boardCategoryIds.filter((id) => !usedSet.has(id)).length;
-  }, [boardCategoryIds, usedSet]);
+  }, [categories, hideUsed, selectedGroup, query, usedSet]);
 
   const swapPlayers = () => {
     onChangePlayers({
@@ -140,7 +107,7 @@ export function LobbyScreen({
 
   const pickRandomCategory = () => {
     const pool = filtered.filter((c) => !usedSet.has(c.id));
-    const list = pool.length > 0 ? pool : filtered.length > 0 ? filtered : baseList;
+    const list = pool.length > 0 ? pool : filtered.length > 0 ? filtered : categories;
     if (list.length === 0) return;
     const chosen = list[Math.floor(Math.random() * list.length)];
     onSelectCategory(chosen);
@@ -168,6 +135,7 @@ export function LobbyScreen({
           <div className="flex flex-wrap items-center gap-2">
             {canInstall && (
               <button
+                type="button"
                 onClick={triggerInstall}
                 className="flex h-10 items-center gap-1.5 rounded-xl bg-emerald-500 px-3 text-xs sm:text-sm font-black text-slate-950 shadow-md hover:bg-emerald-400 active:scale-[0.98]"
               >
@@ -176,6 +144,7 @@ export function LobbyScreen({
               </button>
             )}
             <button
+              type="button"
               onClick={() =>
                 onChangeSettings({ ...settings, soundEnabled: !settings.soundEnabled })
               }
@@ -194,22 +163,12 @@ export function LobbyScreen({
               )}
             </button>
             <button
-              onClick={onOpenBoardSetup}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-cyan-500 px-3.5 text-xs sm:text-sm font-black text-slate-950 shadow-md hover:bg-cyan-400 active:scale-[0.98]"
-            >
-              <LayoutGrid className="h-4 w-4" />
-              <span>
-                {boardCategoryIds.length > 0
-                  ? `Plansza (${boardCategoryIds.length})`
-                  : 'Wybierz planszę'}
-              </span>
-            </button>
-            <button
+              type="button"
               onClick={onOpenNewCategory}
-              className="flex h-10 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/20 px-3 text-xs sm:text-sm font-extrabold text-indigo-200 hover:bg-indigo-500/30 active:scale-[0.98]"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-indigo-500 px-3.5 text-xs sm:text-sm font-extrabold text-white shadow-md hover:bg-indigo-400 active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Własna</span>
+              <span>Własna kategoria</span>
             </button>
           </div>
         </header>
@@ -224,6 +183,7 @@ export function LobbyScreen({
                   Wyzywający (zaczyna)
                 </label>
                 <button
+                  type="button"
                   onClick={() =>
                     onChangeSettings({
                       ...settings,
@@ -253,6 +213,7 @@ export function LobbyScreen({
             {/* Swap Button */}
             <div className="flex justify-center">
               <button
+                type="button"
                 onClick={swapPlayers}
                 title="Zamień miejscami"
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white active:scale-95"
@@ -268,6 +229,7 @@ export function LobbyScreen({
                   Wyzwany (jego kategoria)
                 </label>
                 <button
+                  type="button"
                   onClick={() =>
                     onChangeSettings({
                       ...settings,
@@ -304,6 +266,7 @@ export function LobbyScreen({
               {[30, 45, 60].map((sec) => (
                 <button
                   key={sec}
+                  type="button"
                   onClick={() => onChangeSettings({ ...settings, initialTimeSec: sec })}
                   className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
                     settings.initialTimeSec === sec
@@ -321,6 +284,7 @@ export function LobbyScreen({
               {[3, 2, 0].map((sec) => (
                 <button
                   key={sec}
+                  type="button"
                   onClick={() => onChangeSettings({ ...settings, penaltySec: sec })}
                   className={`rounded-lg px-2.5 py-1 text-xs font-extrabold transition ${
                     settings.penaltySec === sec
@@ -333,74 +297,6 @@ export function LobbyScreen({
               ))}
             </div>
           </div>
-        </section>
-
-        {/* Active Board Mode Banner / Tabs */}
-        <section className="mt-4">
-          {boardCategoryIds.length === 0 ? (
-            <button
-              onClick={onOpenBoardSetup}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-cyan-500/35 bg-cyan-950/30 px-4 py-3 text-left transition hover:border-cyan-400 hover:bg-cyan-950/50"
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300">
-                  <LayoutGrid className="h-5 w-5" />
-                </span>
-                <div>
-                  <div className="text-sm font-extrabold text-white">
-                    Wybierz kategorie biorące udział w obecnej partii
-                  </div>
-                  <div className="text-xs text-slate-400">
-                    Zaznacz karty wylosowane na fizycznej planszy, żeby mieć je pod ręką na jednym ekranie.
-                  </div>
-                </div>
-              </div>
-              <span className="shrink-0 rounded-xl bg-cyan-500 px-3 py-1.5 text-xs font-black text-slate-950">
-                Wybierz
-              </span>
-            </button>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cyan-500/35 bg-slate-900/85 p-2.5">
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => {
-                    setViewMode('board');
-                    setSelectedGroup('ALL');
-                  }}
-                  className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-extrabold transition ${
-                    viewMode === 'board'
-                      ? 'bg-cyan-500 text-slate-950 shadow'
-                      : 'text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                  <span>
-                    Na planszy ({remainingOnBoard}/{boardCategoryIds.length})
-                  </span>
-                </button>
-                <button
-                  onClick={() => {
-                    setViewMode('all');
-                    setSelectedGroup('ALL');
-                  }}
-                  className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-                    viewMode === 'all'
-                      ? 'bg-slate-100 text-slate-950'
-                      : 'text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  Wszystkie ({categories.length})
-                </button>
-              </div>
-
-              <button
-                onClick={onOpenBoardSetup}
-                className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-cyan-300 hover:bg-slate-700"
-              >
-                Zmień skład planszy
-              </button>
-            </div>
-          )}
         </section>
 
         {/* Controls Quick Guide */}
@@ -418,7 +314,7 @@ export function LobbyScreen({
           </span>
           <span>•</span>
           <span>
-            <strong className="text-amber-300">Koniec kart</strong> = wygrywa większy czas
+            <strong className="text-orange-300">P / ↓ / PPM</strong> = PAS / Skip
           </span>
         </div>
 
@@ -431,17 +327,14 @@ export function LobbyScreen({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={
-                  viewMode === 'board'
-                    ? 'Szukaj wśród kategorii na Twojej planszy...'
-                    : 'Wpisz nazwę kategorii z pudełka (np. siłownia, piłkarze, pokemony)...'
-                }
+                placeholder="Wpisz nazwę kategorii z planszy (np. siłownia, piłkarze, pokemony)..."
                 className="w-full rounded-2xl border border-slate-800 bg-slate-900/90 py-2.5 pr-4 pl-10 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => setHideUsed((v) => !v)}
                 className={`rounded-xl px-3 py-2 text-xs font-bold transition ${
                   hideUsed
@@ -453,6 +346,7 @@ export function LobbyScreen({
               </button>
 
               <button
+                type="button"
                 onClick={pickRandomCategory}
                 className="flex items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-amber-400 active:scale-95"
               >
@@ -462,6 +356,7 @@ export function LobbyScreen({
 
               {usedCategoryIds.length > 0 && (
                 <button
+                  type="button"
                   onClick={onResetUsed}
                   title="Resetuj oznaczenie rozegranych kategorii"
                   className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-bold text-slate-300 hover:bg-slate-800"
@@ -473,46 +368,47 @@ export function LobbyScreen({
             </div>
           </div>
 
-          {/* Group Filter Pills */}
-          {groups.ordered.length > 1 && (
-            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+          {/* Group Filter Chips */}
+          <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setSelectedGroup('ALL')}
+              className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                selectedGroup === 'ALL'
+                  ? 'bg-slate-100 text-slate-950'
+                  : 'border border-slate-800 bg-slate-900/80 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Wszystkie ({categories.length})
+            </button>
+            {groups.ordered.map(([groupName, count]) => (
               <button
-                onClick={() => setSelectedGroup('ALL')}
+                key={groupName}
+                type="button"
+                onClick={() => setSelectedGroup(groupName)}
                 className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                  selectedGroup === 'ALL'
-                    ? 'bg-slate-100 text-slate-950'
+                  selectedGroup === groupName
+                    ? 'bg-cyan-400 text-slate-950'
                     : 'border border-slate-800 bg-slate-900/80 text-slate-300 hover:bg-slate-800'
                 }`}
               >
-                Wszystkie ({baseList.length})
+                {groupName} ({count})
               </button>
-              {groups.ordered.map(([groupName, count]) => (
-                <button
-                  key={groupName}
-                  onClick={() => setSelectedGroup(groupName)}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    selectedGroup === groupName
-                      ? 'bg-cyan-400 text-slate-950'
-                      : 'border border-slate-800 bg-slate-900/80 text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  {groupName} ({count})
-                </button>
-              ))}
-              {groups.customCount > 0 && (
-                <button
-                  onClick={() => setSelectedGroup('CUSTOM')}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    selectedGroup === 'CUSTOM'
-                      ? 'bg-indigo-400 text-slate-950'
-                      : 'border border-slate-800 bg-slate-900/80 text-indigo-300 hover:bg-slate-800'
-                  }`}
-                >
-                  Własne ({groups.customCount})
-                </button>
-              )}
-            </div>
-          )}
+            ))}
+            {groups.customCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedGroup('CUSTOM')}
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  selectedGroup === 'CUSTOM'
+                    ? 'bg-indigo-400 text-slate-950'
+                    : 'border border-slate-800 bg-slate-900/80 text-indigo-300 hover:bg-slate-800'
+                }`}
+              >
+                Własne ({groups.customCount})
+              </button>
+            )}
+          </div>
 
           {/* Categories Grid */}
           {loadingCatalog ? (
@@ -527,7 +423,6 @@ export function LobbyScreen({
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((cat) => {
                 const isUsed = usedSet.has(cat.id);
-                const isOnBoard = boardSet.has(cat.id);
                 return (
                   <div
                     key={cat.id}
@@ -538,6 +433,7 @@ export function LobbyScreen({
                     }`}
                   >
                     <button
+                      type="button"
                       onClick={() => onSelectCategory(cat)}
                       className="text-left focus:outline-none"
                     >
@@ -579,23 +475,7 @@ export function LobbyScreen({
 
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() => onToggleBoardCategory(cat.id)}
-                          title={isOnBoard ? 'Usuń z obecnej planszy' : 'Dodaj do obecnej planszy'}
-                          className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                            isOnBoard
-                              ? 'bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30'
-                              : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                          }`}
-                        >
-                          {isOnBoard ? (
-                            <>
-                              <Check className="h-3 w-3" /> Plansza
-                            </>
-                          ) : (
-                            '+ Plansza'
-                          )}
-                        </button>
-                        <button
+                          type="button"
                           onClick={() => onToggleUsed(cat.id)}
                           title={isUsed ? 'Oznacz jako nierozegraną' : 'Oznacz jako rozegraną'}
                           className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-400 hover:bg-slate-800 hover:text-white"
@@ -605,6 +485,7 @@ export function LobbyScreen({
                         {cat.isCustom && (
                           <>
                             <button
+                              type="button"
                               onClick={() => onEditCategory(cat)}
                               title="Edytuj"
                               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-cyan-300"
@@ -612,6 +493,7 @@ export function LobbyScreen({
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => onDeleteCategory(cat.id)}
                               title="Usuń"
                               className="rounded-lg p-1.5 text-slate-400 hover:bg-red-950 hover:text-red-300"
