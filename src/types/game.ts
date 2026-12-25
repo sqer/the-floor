@@ -16,6 +16,7 @@ export interface Category {
   icon: string;
   group?: string;
   maskTop?: boolean;
+  lightSurface?: boolean;
   kidFriendly?: boolean;
   isCustom?: boolean;
   cards: CardItem[];

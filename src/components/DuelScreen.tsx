@@ -289,7 +289,12 @@ export function DuelScreen({
                         src={entry.card.imageUrl}
                         alt={entry.card.answer}
                         referrerPolicy="no-referrer"
-                        className="max-h-full max-w-full rounded object-contain"
+                        className={`rounded object-contain ${
+                          entry.card.imageUrl.startsWith('data:image/svg+xml') ||
+                          entry.card.imageUrl.includes('cdn.simpleicons.org')
+                            ? 'h-16 w-16'
+                            : 'max-h-full max-w-full'
+                        } ${category.lightSurface ? 'bg-white/95 p-1.5' : ''}`}
                       />
                     ) : (
                       <span className="text-4xl">{entry.card.fallbackEmoji || '❓'}</span>
@@ -452,7 +457,11 @@ export function DuelScreen({
           {state.currentCard && (
             <div className="flex h-full w-full items-center justify-center px-3 pt-7 pb-3 sm:px-6 sm:pt-8 sm:pb-4">
               {!imgFailed && state.currentCard.imageUrl ? (
-                <div className="relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded-2xl">
+                <div
+                  className={`relative flex max-h-full max-w-full items-center justify-center overflow-hidden rounded-2xl ${
+                    category.lightSurface ? 'bg-white/95 p-4 sm:p-6 shadow-lg' : ''
+                  }`}
+                >
                   <img
                     key={state.currentCard.id}
                     src={state.currentCard.imageUrl}
@@ -460,8 +469,9 @@ export function DuelScreen({
                     referrerPolicy="no-referrer"
                     onError={() => setImgFailed(true)}
                     className={`max-h-[60dvh] md:max-h-[68dvh] max-w-full rounded-2xl object-contain transition-all duration-150 select-none ${
+                      state.currentCard.imageUrl.startsWith('data:image/svg+xml') ||
                       state.currentCard.imageUrl.includes('cdn.simpleicons.org')
-                        ? 'h-40 w-40 sm:h-56 sm:w-56 md:h-64 md:w-64'
+                        ? 'h-44 w-44 sm:h-60 sm:w-60 md:h-72 md:w-72'
                         : ''
                     } ${state.phase === 'penalty' ? 'brightness-75 scale-[0.98]' : ''}`}
                   />

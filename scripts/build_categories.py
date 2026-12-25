@@ -90,7 +90,7 @@ class KeepAliveClient:
                 time.sleep(1.2 * (attempt + 1))
         return {}
 
-    def head_ok(self, path: str, retries: int = 3) -> bool:
+    def get_text(self, path: str, retries: int = 3) -> str | None:
         for attempt in range(retries):
             try:
                 if self.conn is None:
@@ -102,16 +102,16 @@ class KeepAliveClient:
                     headers={"User-Agent": USER_AGENT, "Connection": "keep-alive"},
                 )
                 resp = self.conn.getresponse()
-                resp.read()
+                body = resp.read()
                 if 200 <= resp.status < 400:
-                    return True
+                    return body.decode("utf-8", errors="ignore")
                 if resp.status == 404:
-                    return False
+                    return None
                 time.sleep(0.8 * (attempt + 1))
             except Exception:
                 self._connect()
                 time.sleep(0.8 * (attempt + 1))
-        return False
+        return None
 
 
 def load_cache() -> dict:
@@ -308,7 +308,8 @@ def build_all():
         pl_logos = fetch_wiki_batch("pl", miss_pl, True, cache["pl_logo"])
         save_cache(cache)
 
-    # Verify SimpleIcons via single keep-alive connection
+    # Fetch and inline all SimpleIcons SVGs with explicit width/height (zero external CDN failures!)
+    cache.setdefault("simpleicons_svg", {})
     si_paths = []
     for cat in merged_categories:
         if cat.get("source") == "simpleicon":
@@ -316,15 +317,25 @@ def build_all():
                 if len(item) >= 4 and item[3] == "wiki":
                     continue
                 key = f"{item[1]}/{item[2]}"
-                if key not in cache["simpleicons"]:
+                if key not in cache["simpleicons_svg"]:
                     si_paths.append(key)
 
     if si_paths:
-        print(f"Verifying {len(si_paths)} SimpleIcons...", flush=True)
+        print(f"Downloading & inlining {len(si_paths)} SimpleIcons SVGs...", flush=True)
         si_client = KeepAliveClient("cdn.simpleicons.org")
         try:
             for key in si_paths:
-                cache["simpleicons"][key] = si_client.head_ok(f"/{key}")
+                svg = si_client.get_text(f"/{key}")
+                if svg and "<svg" in svg:
+                    # Inject explicit width/height and strip <title> so hovering doesn't spoil the answer!
+                    svg = re.sub(r"<title>.*?</title>", "", svg, flags=re.IGNORECASE | re.DOTALL)
+                    if "width=" not in svg[:120]:
+                        svg = svg.replace("<svg ", '<svg width="256" height="256" ', 1)
+                    cache["simpleicons_svg"][key] = (
+                        "data:image/svg+xml;charset=utf-8," + urllib.parse.quote(svg, safe="")
+                    )
+                else:
+                    cache["simpleicons_svg"][key] = None
         finally:
             si_client.close()
         save_cache(cache)
@@ -431,8 +442,9 @@ def build_all():
             elif src == "simpleicon" and not is_wiki_extra:
                 key = f"{item[1]}/{item[2]}"
                 aliases = item[3] if len(item) > 3 else None
-                if cache["simpleicons"].get(key):
-                    image_url = f"https://cdn.simpleicons.org/{key}"
+                inlined = cache["simpleicons_svg"].get(key)
+                if inlined:
+                    image_url = inlined
             else:
                 pl_t = item[1]
                 en_t = item[2] if len(item) > 2 else ""
@@ -486,6 +498,8 @@ def build_all():
         }
         if cat.get("maskTop"):
             cat_obj["maskTop"] = True
+        if cat_id in ("zagraniczne-kluby-pilkarskie", "druzyny-sportowe-nie-pilka"):
+            cat_obj["lightSurface"] = True
         built_categories.append(cat_obj)
         total_cards += len(cards)
 
