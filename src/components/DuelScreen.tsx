@@ -127,7 +127,7 @@ export function DuelScreen({
   const penaltySecsDisplay = Math.ceil(state.penaltyRemainingMs / 1000);
 
   const shouldMaskTop =
-    state.phase === 'playing' &&
+    (state.phase === 'playing' || state.phase === 'paused') &&
     Boolean(category.maskTop || state.currentCard?.maskTop);
 
   const stageBorder =
@@ -467,8 +467,8 @@ export function DuelScreen({
                   />
                   {/* Masthead censor bar for magazine/newspaper covers while guessing */}
                   {shouldMaskTop && (
-                    <div className="pointer-events-none absolute top-0 left-0 right-0 flex h-[28%] items-center justify-center bg-slate-950/95 backdrop-blur-md border-b border-cyan-500/40">
-                      <span className="font-mono text-sm sm:text-base font-black tracking-[0.35em] text-cyan-300/80">
+                    <div className="pointer-events-none absolute top-0 left-0 right-0 flex h-[34%] items-center justify-center bg-slate-950/98 backdrop-blur-md border-b-2 border-cyan-500/50">
+                      <span className="font-mono text-base sm:text-lg font-black tracking-[0.35em] text-cyan-300/90">
                         ? ? ?
                       </span>
                     </div>
