@@ -19,7 +19,7 @@ from catalog_part2 import CATEGORIES_PART_2
 from catalog_part3 import CATEGORIES_PART_3
 from expand_part1 import EXPANSIONS_PART_1
 from expand_part2 import EXPANSIONS_PART_2
-from clean_overrides import COMPLETE_OVERRIDES, PRUNE_ANSWERS
+from clean_overrides import COMPLETE_OVERRIDES, DIRECT_IMAGE_OVERRIDES, PRUNE_ANSWERS
 
 USER_AGENT = "TheFloorBoardGameApp/1.0 (https://github.com/the-floor; personal-board-game)"
 BAD_FILENAME_PATTERNS = re.compile(
@@ -411,11 +411,13 @@ def build_all():
             if answer in seen:
                 continue
 
-            image_url = None
+            image_url = DIRECT_IMAGE_OVERRIDES.get((cat_id, answer))
             aliases = None
             is_wiki_extra = src == "simpleicon" and len(item) >= 4 and item[3] == "wiki"
 
-            if src == "flag":
+            if image_url:
+                aliases = item[3] if (src == "wiki" and len(item) > 3) else None
+            elif src == "flag":
                 iso = item[1]
                 aliases = item[2] if len(item) > 2 else None
                 image_url = f"https://flagcdn.com/w640/{iso}.png"

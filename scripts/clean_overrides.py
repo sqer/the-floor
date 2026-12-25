@@ -336,6 +336,7 @@ PRUNE_ANSWERS = {
         "Szejk proteinowy",    # Duplicate of Milkshake
         "Tonic",               # Indistinguishable from Woda
         "Napój izotoniczny",   # Too generic
+        "Kefir",               # Indistinguishable from Mleko
     },
     "zjawiska-naturalne-pogoda": {
         "Tęcza podwójna",      # Duplicate of Tęcza
@@ -349,6 +350,7 @@ PRUNE_ANSWERS = {
         "Sztanga łamana",      # Duplicate of Sztanga
         "Zacisk do sztangi",   # Duplicate image of Barbell
         "Rękawiczki treningowe", # Too close to Rękawice bokserskie
+        "Lustro ścienne",      # Ambiguous gym photos focus on people/dumbbells
     },
     "warzywa": {
         "Kapusta pekińska",    # Too close to Kapusta
@@ -412,6 +414,9 @@ PRUNE_ANSWERS = {
         "Torebka prezentowa",  # Too close to Prezent
         "Nóż do tortu",        # Too generic
         "Słodki stół",         # Too cluttered
+        "Hel do balonów",      # Redundant with Balony / industrial cylinders
+        "Zaproszenie",         # Flyers/text-heavy images
+        "Talerzyk papierowy",  # Commons lacked clean empty paper plate photo
     },
     "z-grilowaniem": {
         "Grill gazowy",        # Duplicate of Grill węglowy
@@ -469,9 +474,34 @@ PRUNE_ANSWERS = {
     },
     "plyny": {
         "Sos tabasco",         # Pulled text logo instead of bottle
+        "Krew",                # Too hard / ambiguous
+        "Maślanka",            # Indistinguishable from Mleko
     },
     "w-ogrodzie": {
         "Krzew maliny",
         "Jabłoń",
     },
+}
+
+# Visually verified direct Wikimedia Commons URLs (exact API-returned thumb widths)
+DIRECT_IMAGE_OVERRIDES = {
+    ("plyny", "Mydło w płynie"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Refill_soap.jpg/500px-Refill_soap.jpg",
+    ("plyny", "Woda"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Blue_glass_with_carbonated_water.jpg/960px-Blue_glass_with_carbonated_water.jpg",
+    ("plyny", "Mleko"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Glass_of_milk_on_tablecloth.jpg/500px-Glass_of_milk_on_tablecloth.jpg",
+    ("napoje", "Mleko"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Glass_of_milk_on_tablecloth.jpg/500px-Glass_of_milk_on_tablecloth.jpg",
+    ("napoje", "Woda mineralna"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Evian_Bottle.jpg/960px-Evian_Bottle.jpg",
+    ("plyny", "Cydr"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Somersby_Apple.jpg/330px-Somersby_Apple.jpg",
+    ("plyny", "Sos sojowy"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Kikkoman_Soy_Sauce%2C_Front-view_jp-type_%2C.jpg/960px-Kikkoman_Soy_Sauce%2C_Front-view_jp-type_%2C.jpg",
+    ("plyny", "Benzyna"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Britse_jerrycan_voor_benzine_etc_-_Vrijheidsmuseum_Groesbeek_2.1.140a.jpg/500px-Britse_jerrycan_voor_benzine_etc_-_Vrijheidsmuseum_Groesbeek_2.1.140a.jpg",
+    ("rzeczy-urodzinowe", "Czapeczka urodzinowa"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Birthday_hat.jpg/500px-Birthday_hat.jpg",
+    ("rzeczy-urodzinowe", "Kieliszek do szampana"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Champagne_flute_MET_DP299971.jpg/960px-Champagne_flute_MET_DP299971.jpg",
+    ("rzeczy-urodzinowe", "Świeczki urodzinowe"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Birthday_candles.jpg/960px-Birthday_candles.jpg",
+    ("rzeczy-urodzinowe", "Głośnik przenośny"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/JBL_Flip_4.jpg/960px-JBL_Flip_4.jpg",
+    ("rzeczy-urodzinowe", "Girlanda"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/A_birthday_celebration_setup_with_a_charming_banner_saying_happy_birthday.jpg/960px-A_birthday_celebration_setup_with_a_charming_banner_saying_happy_birthday.jpg",
+    ("rzeczy-urodzinowe", "Prezent"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Brown_gift_box_with_red_ribbon_and_bow.jpg/960px-Brown_gift_box_with_red_ribbon_and_bow.jpg",
+    ("rzeczy-urodzinowe", "Serwetka papierowa"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Napkins_-_isolated.png/960px-Napkins_-_isolated.png",
+    ("z-papieru", "Serwetka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Napkins_-_isolated.png/960px-Napkins_-_isolated.png",
+    ("na-silowni", "Talerz obciążeniowy"): "https://upload.wikimedia.org/wikipedia/commons/1/10/Gewichtschijf.jpg",
+    ("na-silowni", "Opaska na nadgarstek"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Black_wrist_sweatband_on_hand.jpg/960px-Black_wrist_sweatband_on_hand.jpg",
+    ("na-silowni", "Słuchawki bezprzewodowe"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/AirPods_%28cropped%29.jpg/960px-AirPods_%28cropped%29.jpg",
 }
