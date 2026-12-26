@@ -701,4 +701,10 @@ DIRECT_IMAGE_OVERRIDES = {
     ("warzywa", "Czosnek"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Garlic_bulbs_and_cloves.jpg/500px-Garlic_bulbs_and_cloves.jpg",
     ("warzywa", "Cebula"): "https://upload.wikimedia.org/wikipedia/commons/2/25/Sweet_onions_1.jpg",
     ("warzywa", "Ziemniak"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Patates.jpg/960px-Patates.jpg",
+    # Z papieru verified replacements:
+    ("z-papieru", "Paragon"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Sahan_Supermarket_receipt%2C_Hillegersberg%2C_Rotterdam_%282021%29_04.jpg/960px-Sahan_Supermarket_receipt%2C_Hillegersberg%2C_Rotterdam_%282021%29_04.jpg",
+    ("z-papieru", "Karteczki samoprzylepne"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Sticky_Note_colors.jpg/500px-Sticky_Note_colors.jpg",
+    ("z-papieru", "Ulotka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Tri_Fold_Brochure_Mockup_01.jpg/960px-Tri_Fold_Brochure_Mockup_01.jpg",
+    ("z-papieru", "Komiks"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Big_Bad_Wolf_Books_Jakarta_2017_Manga_and_Comic_section.jpg/960px-Big_Bad_Wolf_Books_Jakarta_2017_Manga_and_Comic_section.jpg",
+    ("z-papieru", "Pocztówka"): "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/1964_-_Greetings_From_Allentown_-_Postcard_-_Allentown_PA.jpg/960px-1964_-_Greetings_From_Allentown_-_Postcard_-_Allentown_PA.jpg",
 }

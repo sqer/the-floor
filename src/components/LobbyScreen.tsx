@@ -5,6 +5,7 @@ import {
   Clock,
   Dices,
   Download,
+  Images,
   Pencil,
   Plus,
   RotateCcw,
@@ -29,6 +30,7 @@ interface LobbyScreenProps {
   onSelectCategory: (cat: Category) => void;
   onResetUsed: () => void;
   onToggleUsed: (id: string) => void;
+  onOpenReview: () => void;
   onOpenNewCategory: () => void;
   onEditCategory: (cat: Category) => void;
   onDeleteCategory: (id: string) => void;
@@ -45,6 +47,7 @@ export function LobbyScreen({
   onSelectCategory,
   onResetUsed,
   onToggleUsed,
+  onOpenReview,
   onOpenNewCategory,
   onEditCategory,
   onDeleteCategory,
@@ -161,6 +164,14 @@ export function LobbyScreen({
                   <span className="hidden sm:inline">Wyciszony</span>
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenReview}
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 px-3 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800 hover:text-white active:scale-[0.98]"
+            >
+              <Images className="h-4 w-4 text-amber-400" />
+              <span>Przegląd obrazków</span>
             </button>
             <button
               type="button"

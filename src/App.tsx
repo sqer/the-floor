@@ -16,6 +16,7 @@ import { soundEngine } from './utils/audio';
 import { LobbyScreen } from './components/LobbyScreen';
 import { DuelScreen } from './components/DuelScreen';
 import { CustomCategoryModal } from './components/CustomCategoryModal';
+import { GalleryReviewScreen } from './components/GalleryReviewScreen';
 
 export function App() {
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
@@ -27,6 +28,7 @@ export function App() {
 
   const [activeCategory, setActiveCategory] = useState<Category | null>(null);
   const [duelRunId, setDuelRunId] = useState(0);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -161,6 +163,15 @@ export function App() {
     );
   }
 
+  if (reviewOpen) {
+    return (
+      <GalleryReviewScreen
+        categories={allCategories}
+        onClose={() => setReviewOpen(false)}
+      />
+    );
+  }
+
   return (
     <>
       <LobbyScreen
@@ -174,6 +185,7 @@ export function App() {
         onSelectCategory={startDuel}
         onResetUsed={resetUsedCategories}
         onToggleUsed={toggleCategoryUsed}
+        onOpenReview={() => setReviewOpen(true)}
         onOpenNewCategory={() => {
           setEditingCategory(null);
           setEditorOpen(true);
